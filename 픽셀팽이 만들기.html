@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나만의 픽셀 팽이 만들기</title>
+    <style>
+        :root {
+            --primary-color: #ff9a9e;
+            --bg-color: #fff5f5;
+            --grid-border: #dddddd;
+            --active-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+            color: #333;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #ff6b6b;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .instruction {
+            font-size: 1.1rem;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: var(--active-shadow);
+            margin-bottom: 15px;
+        }
+
+        .game-container {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 550px; /* 15x15에 맞춰 최적화된 너비 */
+        }
+
+        /* Palette Styles */
+        .palette {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.2s, border-color 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .color-option.active {
+            border-color: #333;
+            transform: scale(1.1);
+        }
+
+        /* Grid Styles */
+        #pixel-grid {
+            display: grid;
+            gap: 1px;
+            background-color: var(--grid-border);
+            border: 2px solid var(--grid-border);
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            margin-bottom: 25px;
+            user-select: none;
+            touch-action: none; 
+            box-sizing: border-box;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .pixel {
+            background-color: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+        }
+
+        .pixel:hover {
+            filter: brightness(0.9);
+        }
+
+        /* Center Cell Style */
+        .pixel.center-cell {
+            background-color: #eeeeee !important;
+            color: #ff4444;
+            font-weight: bold;
+            cursor: not-allowed;
+            pointer-events: none;
+            font-size: clamp(12px, 3vw, 20px);
+            line-height: 1;
+        }
+
+        /* Button Styles */
+        .controls {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--active-shadow);
+        }
+
+        .btn-reset {
+            background-color: #f1f3f5;
+            color: #495057;
+        }
+
+        .btn-save {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        @media (max-width: 500px) {
+            h1 { font-size: 1.6rem; }
+            .instruction { font-size: 0.9rem; }
+            .color-option { width: 35px; height: 35px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌀 15x15 팽이 도안 만들기</h1>
+        <div class="instruction">중심(X)은 비워두고 멋지게 색칠해봐!</div>
+    </header>
+
+    <div class="game-container">
+        <!-- 색상 팔레트 -->
+        <div class="palette" id="palette">
+            <div class="color-option active" style="background-color: #FFD700;" data-color="#FFD700" title="금색"></div>
+            <div class="color-option" style="background-color: #C0C0C0;" data-color="#C0C0C0" title="은색"></div>
+            <div class="color-option" style="background-color: #FF4136;" data-color="#FF4136" title="빨간색"></div>
+            <div class="color-option" style="background-color: #FF851B;" data-color="#FF851B" title="주황색"></div>
+            <div class="color-option" style="background-color: #2ECC40;" data-color="#2ECC40" title="초록색"></div>
+            <div class="color-option" style="background-color: #0074D9;" data-color="#0074D9" title="파란색"></div>
+            <div class="color-option" style="background-color: #B10DC9;" data-color="#B10DC9" title="보라색"></div>
+            <div class="color-option" style="background-color: #111111;" data-color="#111111" title="검정색"></div>
+        </div>
+
+        <!-- 픽셀 그리드 -->
+        <div id="pixel-grid"></div>
+
+        <!-- 하단 버튼 -->
+        <div class="controls">
+            <button class="btn btn-reset" onclick="resetGrid()">지우개 (전체)</button>
+            <button class="btn btn-save" onclick="saveDesign()">다 만들었어요!</button>
+        </div>
+    </div>
+
+    <script>
+        const GRID_SIZE = 15; // 15x15 크기로 변경
+        let selectedColor = '#FFD700';
+        const gridElement = document.getElementById('pixel-grid');
+        const paletteContainer = document.getElementById('palette');
+
+        function initGrid() {
+            gridElement.innerHTML = '';
+            gridElement.style.gridTemplateColumns = `repeat(${GRID_SIZE}, 1fr)`;
+            gridElement.style.gridTemplateRows = `repeat(${GRID_SIZE}, 1fr)`;
+            
+            // 중앙 위치 계산 (15의 절반은 index 7)
+            const centerPos = Math.floor(GRID_SIZE / 2);
+            const centerIndex = centerPos * GRID_SIZE + centerPos;
+
+            for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+                const pixel = document.createElement('div');
+                pixel.classList.add('pixel');
+                
+                if (i === centerIndex) {
+                    pixel.classList.add('center-cell');
+                    pixel.innerText = 'X';
+                } else {
+                    pixel.dataset.state = "0";
+                    pixel.addEventListener('click', () => togglePixel(pixel));
+                    // 터치 이벤트 지원
+                    pixel.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
+                        togglePixel(pixel);
+                    });
+                }
+
+                gridElement.appendChild(pixel);
+            }
+        }
+
+        function togglePixel(pixel) {
+            const isColored = pixel.style.backgroundColor && pixel.style.backgroundColor !== 'rgb(255, 255, 255)';
+            
+            if (isColored) {
+                pixel.style.backgroundColor = '#FFFFFF';
+                pixel.dataset.state = "0";
+            } else {
+                pixel.style.backgroundColor = selectedColor;
+                pixel.dataset.state = "1";
+            }
+        }
+
+        // 색상 선택 이벤트
+        paletteContainer.addEventListener('click', (e) => {
+            const option = e.target.closest('.color-option');
+            if (!option) return;
+            document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+            option.classList.add('active');
+            selectedColor = option.dataset.color;
+        });
+
+        function resetGrid() {
+            const pixels = document.querySelectorAll('.pixel:not(.center-cell)');
+            pixels.forEach(pixel => {
+                pixel.style.backgroundColor = '#FFFFFF';
+                pixel.dataset.state = "0";
+            });
+        }
+
+        function saveDesign() {
+            const message = "정말 멋진 팽이에요!\n\n가운데 'X'칸은 비워두고 블록을 연결하세요.\n화면을 캡처해서 나중에 보고 만들어요!";
+            
+            const modal = document.createElement('div');
+            modal.style.position = 'fixed';
+            modal.style.top = '50%';
+            modal.style.left = '50%';
+            modal.style.transform = 'translate(-50%, -50%)';
+            modal.style.backgroundColor = 'white';
+            modal.style.padding = '30px';
+            modal.style.borderRadius = '20px';
+            modal.style.boxShadow = '0 0 50px rgba(0,0,0,0.3)';
+            modal.style.zIndex = '1000';
+            modal.style.textAlign = 'center';
+            modal.style.width = '85%';
+            modal.style.maxWidth = '400px';
+            modal.innerHTML = `
+                <p style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 25px; white-space: pre-line;">${message}</p>
+                <button class="btn btn-save" style="width: 120px;" onclick="this.parentElement.remove()">확인</button>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        window.onload = initGrid;
+    </script>
+</body>
+</html>
